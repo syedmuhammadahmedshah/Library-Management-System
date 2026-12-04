@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Security Settings — LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @keyframes jump-subtle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+        .sidebar { width: 250px; background: #800020; color: white; padding: 20px 0; flex-shrink: 0; }
+        .sidebar a {
+            display: block; padding: 15px 20px; text-decoration: none; color: white;
+            transition: background-color 0.3s, transform 0.2s;
+            border-left: 5px solid transparent; margin: 5px 0; border-radius: 0 10px 10px 0;
+        }
+        .sidebar a:hover      { animation: jump-subtle 0.5s ease-in-out infinite alternate; background-color: #a02040; }
+        .sidebar a.active-sub { background-color: #a02040; border-left: 5px solid #ffc107; }
+    </style>
+</head>
+<body>
+<div class="dashboard-background"></div>
+<div class="full-screen-wrapper">
+<div class="dashboard-wrapper">
+
+    <div class="sidebar">
+        <h2>Dashboard</h2>
+        <a href="{{ url_for('user_dashboard', view='overview') }}"><i class="fa-solid fa-chart-line"></i> Overview</a>
+        <a href="{{ url_for('user_dashboard', view='catalog') }}"><i class="fa-solid fa-book-open"></i> View Books</a>
+        <a href="{{ url_for('user_profile') }}"><i class="fa-solid fa-receipt"></i> My Loans & Fines</a>
+        <a href="{{ url_for('user_security_route') }}" class="active-sub"><i class="fa-solid fa-user-lock"></i> Security</a>
+        <a href="{{ url_for('logout') }}"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+
+    <div class="main-content">
+        <h1>Profile & Security Settings</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for category, message in messages %}
+                <div class="flash-{{ category }}">{{ message }}</div>
+            {% endfor %}{% endif %}
+        {% endwith %}
+
+        <div class="form-card" style="margin-top:30px; border-left:5px solid #800020;">
+            <h2><i class="fa-solid fa-key"></i> Change Password</h2>
+            <p>Use a strong, unique password to keep your account secure.</p>
+
+            <form action="{{ url_for('change_password_route') }}" method="post">
+                <label style="font-weight:bold; display:block; margin-top:10px;">Current Password</label>
+                <input type="password" name="old_password" placeholder="Enter current password" required>
+
+                <label style="font-weight:bold; display:block; margin-top:10px;">New Password</label>
+                <input type="password" name="new_password" placeholder="Enter new password" required>
+
+                <label style="font-weight:bold; display:block; margin-top:10px;">Confirm New Password</label>
+                <input type="password" name="confirm_password" placeholder="Confirm new password" required>
+
+                <button type="submit" style="background-color:#800020; width:100%; margin-top:15px;">
+                    <i class="fa-solid fa-lock"></i> Save New Password
+                </button>
+            </form>
+        </div>
+    </div>
+
+</div>
+</div>
+</body>
+</html>

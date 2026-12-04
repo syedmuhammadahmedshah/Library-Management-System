@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Library Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="base-background">
+<div class="full-screen-wrapper">
+    <div class="login-container">
+        <h1>Library Management System</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="tab" style="width: 100%;">
+            <button onclick="showForm('login')">Login</button>
+            <button onclick="showForm('signup')">Signup</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="login" method="POST" style="display:block; width: 100%;">
+            <input type="hidden" name="action" value="login">
+            <input type="text"     name="username" placeholder="Username" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <select name="role">
+                <option value="user">User</option>
+                <option value="admin">Admin</option>
+            </select>
+            <button type="submit"><i class="fa-solid fa-right-to-bracket"></i> Log In</button>
+        </form>
+
+        <!-- SIGNUP FORM -->
+        <form id="signup" method="POST" style="display:none; width: 100%;">
+            <input type="hidden" name="action" value="signup">
+            <input type="text"     name="full_name" placeholder="Full Name" required>
+            <input type="text"     name="username"  placeholder="Choose Username" required>
+            <input type="email"    name="email"     placeholder="Email Address" required>
+            <input type="password" name="password"  placeholder="Choose Password" required>
+            <select name="role">
+                <option value="user">User</option>
+                <option value="admin">Admin</option>
+            </select>
+            <button type="submit"><i class="fa-solid fa-user-plus"></i> Sign Up</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function showForm(formId) {
+        document.getElementById('login').style.display  = formId === 'login'  ? 'block' : 'none';
+        document.getElementById('signup').style.display = formId === 'signup' ? 'block' : 'none';
+    }
+    document.addEventListener('DOMContentLoaded', () => showForm('login'));
+</script>
+</body>
+</html>

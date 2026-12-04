@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Dashboard — LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @keyframes jump-subtle {
+            0%, 100% { transform: translateY(0); }
+            50%       { transform: translateY(-3px); }
+        }
+        .sidebar { width: 250px; background: #800020; color: white; padding: 20px 0; flex-shrink: 0; }
+        .sidebar a {
+            display: block; padding: 15px 20px; text-decoration: none; color: white;
+            transition: background-color 0.3s, transform 0.2s;
+            border-left: 5px solid transparent; margin: 5px 0; border-radius: 0 10px 10px 0;
+        }
+        .sidebar a:hover      { animation: jump-subtle 0.5s ease-in-out infinite alternate; background-color: #a02040; }
+        .sidebar a.active-sub { background-color: #a02040; border-left: 5px solid #ffc107; }
+    </style>
+</head>
+<body>
+<div class="dashboard-background"></div>
+<div class="full-screen-wrapper">
+<div class="dashboard-wrapper">
+
+    <div class="sidebar">
+        <h2>Dashboard</h2>
+        <a href="{{ url_for('user_dashboard', view='overview') }}"
+           class="{% if current_view == 'overview' %}active-sub{% endif %}">
+            <i class="fa-solid fa-chart-line"></i> Overview
+        </a>
+        <a href="{{ url_for('user_dashboard', view='catalog') }}"
+           class="{% if current_view == 'catalog' %}active-sub{% endif %}">
+            <i class="fa-solid fa-book-open"></i> View Books
+        </a>
+        <a href="{{ url_for('user_profile') }}"
+           class="{% if request.endpoint == 'user_profile' %}active-sub{% endif %}">
+            <i class="fa-solid fa-receipt"></i> My Loans & Fines
+        </a>
+        <a href="{{ url_for('user_security_route') }}"
+           class="{% if request.endpoint == 'user_security_route' %}active-sub{% endif %}">
+            <i class="fa-solid fa-user-lock"></i> Security
+        </a>
+        <a href="{{ url_for('logout') }}">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </a>
+    </div>
+
+    <div class="main-content">
+        <h1>Welcome, {{ session.username }}!</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for category, message in messages %}
+                <div class="flash-{{ category }}">{{ message }}</div>
+            {% endfor %}{% endif %}
+        {% endwith %}
+
+        <!-- OVERVIEW -->
+        {% if current_view == 'overview' %}
+        <div class="admin-section">
+            <h2>Your Library Overview</h2>
+
+            <div class="form-card">
+                <h3><i class="fa-solid fa-magnifying-glass"></i> Quick Search</h3>
+                <form action="{{ url_for('search_route') }}" method="post" style="display:flex; gap:10px;">
+                    <input type="text" name="term" placeholder="Search by title, author, genre, or ISBN..." required style="margin:0;">
+                    <button type="submit" style="width:150px; margin:0;">Search</button>
+                </form>
+            </div>
+
+            <div class="book-list" style="gap:30px; justify-content:flex-start; margin-top:20px;">
+                <a href="{{ url_for('user_dashboard', view='catalog') }}">
+                    <div class="card" style="border-left:5px solid #28a745; text-align:center; background:rgba(255,255,255,0.95);">
+                        <i class="fa-solid fa-book fa-3x" style="color:#28a745;"></i>
+                        <h3 style="color:#28a745; margin-bottom:0;">{{ admin_metrics.total_books if admin_metrics else 0 }}</h3>
+                        <p>Total Books in Library</p>
+                    </div>
+                </a>
+                <a href="{{ url_for('user_profile') }}">
+                    <div class="card" style="border-left:5px solid #007bff; text-align:center; background:rgba(255,255,255,0.95);">
+                        <i class="fa-solid fa-handshake fa-3x" style="color:#007bff;"></i>
+                        <h3 style="color:#007bff; margin-bottom:0;">{{ user_metrics.issued_total if user_metrics else 0 }}</h3>
+                        <p>My Total Issued</p>
+                    </div>
+                </a>
+                <a href="{{ url_for('user_profile') }}">
+                    <div class="card" style="border-left:5px solid #ffc107; text-align:center; background:rgba(255,255,255,0.95);">
+                        <i class="fa-solid fa-clock-rotate-left fa-3x" style="color:#ffc107;"></i>
+                        <h3 style="color:#ffc107; margin-bottom:0;">{{ user_metrics.current_out if user_metrics else 0 }}</h3>
+                        <p>Currently On Loan</p>
+                    </div>
+                </a>
+                <a href="{{ url_for('user_profile') }}">
+                    <div class="card" style="border-left:5px solid #dc3545; text-align:center; background:rgba(255,255,255,0.95);">
+                        <i class="fa-solid fa-file-invoice-dollar fa-3x" style="color:#dc3545;"></i>
+                        <h3 style="color:#dc3545; margin-bottom:0;">PKR {{ user_metrics.pending_fines if user_metrics else '0.00' }}</h3>
+                        <p>Pending Fines</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- CATALOG -->
+        {% if current_view == 'catalog' %}
+        <div class="admin-section">
+            <h2><i class="fa-solid fa-book"></i> Library Catalog</h2>
+
+            <div class="form-card">
+                <form action="{{ url_for('search_route') }}" method="post" style="display:flex; gap:10px;">
+                    <input type="text" name="term" placeholder="Search by title, author, genre, or ISBN..."
+                           value="{{ search_term or '' }}" style="margin:0;">
+                    <button type="submit" style="width:150px; margin:0;">Search</button>
+                </form>
+            </div>
+
+            <div class="book-list">
+                {% for book in books %}
+                <div class="card">
+                    <h3>{{ book.title }}</h3>
+                    <p><strong>Author:</strong> {{ book.author }}</p>
+                    <p><strong>ISBN:</strong> {{ book.isbn }}</p>
+                    <p><strong>Genre:</strong> {{ book.genre or '—' }}</p>
+                    <p>
+                        <strong>Available:</strong>
+                        {% if book.available_copies > 0 %}
+                            <span style="color:#28a745; font-weight:bold;">{{ book.available_copies }} / {{ book.total_copies }}</span>
+                        {% else %}
+                            <span style="color:#dc3545; font-weight:bold;">Out of Stock</span>
+                        {% endif %}
+                    </p>
+                    {% if book.file_path %}
+                    <div style="display:flex; gap:6px; margin-top:10px;">
+                        <a href="{{ url_for('preview_book', book_id=book.book_id) }}" target="_blank" style="flex:1;">
+                            <button style="width:100%; background-color:#007bff; font-size:0.85em; padding:6px;">
+                                <i class="fa-solid fa-eye"></i> Preview
+                            </button>
+                        </a>
+                        <a href="{{ url_for('download_book', book_id=book.book_id) }}" style="flex:1;">
+                            <button style="width:100%; background-color:#28a745; font-size:0.85em; padding:6px;">
+                                <i class="fa-solid fa-download"></i> Download
+                            </button>
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                {% else %}
+                <p class="form-card" style="font-weight:bold;">
+                    No books found{% if search_term %} for "{{ search_term }}"{% endif %}.
+                </p>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+</div>
+</body>
+</html>

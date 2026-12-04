@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard — LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @keyframes jump-subtle {
+            0%, 100% { transform: translateY(0); }
+            50%       { transform: translateY(-3px); }
+        }
+        .sidebar { width: 250px; background: #800020; color: white; padding: 20px 0; flex-shrink: 0; }
+        .sidebar a {
+            display: block; padding: 15px 20px; text-decoration: none; color: white;
+            transition: background-color 0.3s, transform 0.2s;
+            border-left: 5px solid transparent; margin: 5px 0; border-radius: 0 10px 10px 0;
+        }
+        .sidebar a:hover         { animation: jump-subtle 0.5s ease-in-out infinite alternate; background-color: #a02040; }
+        .sidebar a.active-sub    { background-color: #a02040; border-left: 5px solid #ffc107; }
+        .vertical-menu a {
+            display: block; padding: 10px 15px; margin-bottom: 5px;
+            border-radius: 5px; text-decoration: none; color: #333;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .vertical-menu a:hover   { animation: jump-subtle 0.5s ease-in-out infinite alternate; background-color: #f0f0f0; }
+        .badge-issued   { background:#ffc107; color:#000; padding:2px 8px; border-radius:10px; font-size:0.8em; }
+        .badge-returned { background:#28a745; color:#fff; padding:2px 8px; border-radius:10px; font-size:0.8em; }
+    </style>
+</head>
+<body>
+<div class="dashboard-background"></div>
+<div class="full-screen-wrapper">
+<div class="dashboard-wrapper">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h2>Admin Panel</h2>
+        <a href="{{ url_for('admin_dashboard', section='view') }}"
+           class="{% if current_section == 'view' %}active-sub{% endif %}">
+            <i class="fa-solid fa-chart-simple"></i> Overview
+        </a>
+        <a href="{{ url_for('admin_dashboard', section='edit', sub='manage-catalog') }}"
+           class="{% if current_section == 'edit' %}active-sub{% endif %}">
+            <i class="fa-solid fa-screwdriver-wrench"></i> Edit / Manage
+        </a>
+        <a href="{{ url_for('admin_dashboard', section='circulation') }}"
+           class="{% if current_section == 'circulation' %}active-sub{% endif %}">
+            <i class="fa-solid fa-arrows-rotate"></i> Circulation
+        </a>
+        <a href="{{ url_for('logout') }}">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout ({{ session.username }})
+        </a>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <h1>Admin Control Panel</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for category, message in messages %}
+                <div class="flash-{{ category }}">{{ message }}</div>
+            {% endfor %}{% endif %}
+        {% endwith %}
+
+        <!-- ── OVERVIEW ── -->
+        {% if current_section == 'view' %}
+        <div class="admin-section">
+            <h2>System Metrics</h2>
+            <div class="book-list" style="gap:30px; justify-content:flex-start; margin-top:20px;">
+
+                <a href="{{ url_for('admin_dashboard', section='edit', sub='manage-catalog') }}">
+                    <div class="card" style="border-left:5px solid #28a745; text-align:center; background:rgba(255,255,255,0.95);">
+                        <i class="fa-solid fa-book fa-3x" style="color:#28a745;"></i>
+                        <h3 style="color:#28a745; margin-bottom:0;">{{ admin_metrics.total_books }}</h3>
+                        <p>Total Books in Catalog</p>
+                    </div>
+                </a>
+
+                <a href="{{ url_for('admin_dashboard', section='edit', sub='manage-users') }}">
+                    <div class="card" style="border-left:5px solid #dc3545; text-align:center; background:rgba(255,255,255,0.95);">
+                        <i class="fa fa-users fa-3x" style="color:#dc3545;"></i>
+                        <h3 style="color:#dc3545; margin-bottom:0;">{{ admin_metrics.total_users }}</h3>
+                        <p>Registered Users</p>
+                    </div>
+                </a>
+
+                <a href="{{ url_for('admin_dashboard', section='circulation') }}">
+                    <div class="card" style="border-left:5px solid #ffc107; text-align:center; background:rgba(255,255,255,0.95);">
+                        <i class="fa-solid fa-clock-rotate-left fa-3x" style="color:#ffc107;"></i>
+                        <h3 style="color:#ffc107; margin-bottom:0;">{{ admin_metrics.books_out }}</h3>
+                        <p>Books Currently On Loan</p>
+                    </div>
+                </a>
+
+                <a href="{{ url_for('admin_dashboard', section='circulation') }}">
+                    <div class="card" style="border-left:5px solid #007bff; text-align:center; background:rgba(255,255,255,0.95);">
+                        <i class="fa-solid fa-handshake fa-3x" style="color:#007bff;"></i>
+                        <h3 style="color:#007bff; margin-bottom:0;">{{ admin_metrics.total_issued }}</h3>
+                        <p>Total Issued (Lifetime)</p>
+                    </div>
+                </a>
+
+                <a href="{{ url_for('admin_dashboard', section='circulation') }}">
+                    <div class="card" style="border-left:5px solid #17a2b8; text-align:center; background:rgba(255,255,255,0.95);">
+                        <i class="fa-solid fa-check-double fa-3x" style="color:#17a2b8;"></i>
+                        <h3 style="color:#17a2b8; margin-bottom:0;">{{ admin_metrics.total_returned }}</h3>
+                        <p>Total Returned</p>
+                    </div>
+                </a>
+
+                <a href="{{ url_for('admin_dashboard', section='circulation') }}">
+                    <div class="card" style="border-left:5px solid #dc3545; text-align:center; background:rgba(255,255,255,0.95);">
+                        <i class="fa-solid fa-file-invoice-dollar fa-3x" style="color:#dc3545;"></i>
+                        <h3 style="color:#dc3545; margin-bottom:0;">{{ admin_metrics.unpaid_fines }}</h3>
+                        <p>Unpaid Fines</p>
+                    </div>
+                </a>
+
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ── EDIT / MANAGE ── -->
+        {% if current_section == 'edit' %}
+        <div class="admin-section" style="display:flex;">
+            <div class="vertical-menu">
+                <a href="{{ url_for('admin_dashboard', section='edit', sub='add-form') }}"
+                   class="{% if current_sub_section == 'add-form' %}active-sub{% endif %}">
+                    <i class="fa-solid fa-plus"></i> Add Book
+                </a>
+                <a href="{{ url_for('admin_dashboard', section='edit', sub='manage-catalog') }}"
+                   class="{% if current_sub_section == 'manage-catalog' %}active-sub{% endif %}">
+                    <i class="fa-solid fa-book"></i> Manage Catalog
+                </a>
+                <a href="{{ url_for('admin_dashboard', section='edit', sub='manage-users') }}"
+                   class="{% if current_sub_section == 'manage-users' %}active-sub{% endif %}">
+                    <i class="fa-solid fa-users"></i> Manage Users
+                </a>
+            </div>
+
+            <div style="flex-grow:1;">
+
+                <!-- ADD BOOK FORM -->
+                {% if current_sub_section == 'add-form' %}
+                <div class="form-card">
+                    <h2><i class="fa-solid fa-book"></i> Add New Book</h2>
+                    <form action="{{ url_for('add_book_route') }}" method="post" enctype="multipart/form-data">
+                        <input type="text"   name="title"        placeholder="Book Title"       required>
+                        <input type="text"   name="author"       placeholder="Author"           required>
+                        <input type="text"   name="isbn"         placeholder="ISBN"             required>
+                        <input type="text"   name="genre"        placeholder="Genre (optional)">
+                        <input type="number" name="total_copies" placeholder="Total Copies" min="1" required>
+                        <label style="font-weight:bold; display:block; margin-top:10px;">
+                            <i class="fa-solid fa-file-pdf" style="color:#dc3545;"></i> Upload PDF (optional)
+                        </label>
+                        <input type="file" name="pdf_file" accept=".pdf" style="margin:5px 0 10px;">
+                        <div style="display:flex; gap:10px; margin-top:20px;">
+                            <button type="submit" style="width:50%; background-color:#28a745;">
+                                <i class="fa-solid fa-save"></i> Save Book
+                            </button>
+                            <a href="{{ url_for('admin_dashboard', section='edit', sub='manage-catalog') }}" style="width:50%;">
+                                <button type="button" style="width:100%; background-color:#dc3545;">
+                                    <i class="fa-solid fa-xmark"></i> Cancel
+                                </button>
+                            </a>
+                        </div>
+                    </form>
+                </div>
+                {% endif %}
+
+                <!-- MANAGE CATALOG -->
+                {% if current_sub_section == 'manage-catalog' %}
+                <div class="admin-section">
+                    <h2><i class="fa-solid fa-database"></i> Catalog ({{ books | length }} Books)</h2>
+                    <div class="book-list">
+                        {% for book in books %}
+                        <div class="card">
+                            <h3>{{ book.title }}</h3>
+                            <p><strong>Author:</strong> {{ book.author }}</p>
+                            <p><strong>ISBN:</strong> {{ book.isbn }}</p>
+                            <p><strong>Genre:</strong> {{ book.genre or '—' }}</p>
+                            <p><strong>Total Copies:</strong> {{ book.total_copies }}</p>
+                            <p>
+                                <strong>Available:</strong>
+                                {% if book.available_copies > 0 %}
+                                    <span style="color:#28a745; font-weight:bold;">{{ book.available_copies }}</span>
+                                {% else %}
+                                    <span style="color:#dc3545; font-weight:bold;">0 (Out of Stock)</span>
+                                {% endif %}
+                            </p>
+                            <div style="display:flex; gap:5px; margin-top:10px;">
+                                <a href="{{ url_for('edit_book_route', book_id=book.book_id) }}" style="flex:1;">
+                                    <button style="background-color:#ffc107; color:black; width:100%;">
+                                        <i class="fa-solid fa-pen"></i> Edit
+                                    </button>
+                                </a>
+                                <a href="{{ url_for('delete_book_route', book_id=book.book_id) }}"
+                                   onclick="return confirm('Delete \'{{ book.title }}\'?');" style="flex:1;">
+                                    <button style="background-color:#dc3545; width:100%;">
+                                        <i class="fa-solid fa-trash"></i> Delete
+                                    </button>
+                                </a>
+                            </div>
+                        </div>
+                        {% else %}
+                            <p class="form-card">No books in catalog yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- MANAGE USERS -->
+                {% if current_sub_section == 'manage-users' %}
+                <div class="admin-section">
+                    <h2><i class="fa-solid fa-user-lock"></i> Registered Users ({{ all_users | length }})</h2>
+                    <div class="form-card">
+                        <table style="width:100%; border-collapse:collapse;">
+                            <thead>
+                                <tr style="background:#800020; color:white;">
+                                    <th style="padding:10px;">ID</th>
+                                    <th style="padding:10px;">Full Name</th>
+                                    <th style="padding:10px;">Username</th>
+                                    <th style="padding:10px;">Email</th>
+                                    <th style="padding:10px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in all_users %}
+                                <tr style="border-bottom:1px solid #ddd;">
+                                    <td style="padding:8px; text-align:center;">{{ user.user_id }}</td>
+                                    <td style="padding:8px;">{{ user.full_name }}</td>
+                                    <td style="padding:8px;">{{ user.username }}</td>
+                                    <td style="padding:8px;">{{ user.email }}</td>
+                                    <td style="padding:8px;">
+                                        <a href="{{ url_for('manage_user_route', user_id=user.user_id, action='reset_password') }}"
+                                           onclick="return confirm('Reset password for {{ user.username }} to \'{{ DEFAULT_USER_PASSWORD }}\'?');">
+                                            <button style="background-color:#ffc107; color:black; font-size:0.85em; padding:5px 8px; width:auto;">
+                                                <i class="fa-solid fa-lock"></i> Reset PW
+                                            </button>
+                                        </a>
+                                        <a href="{{ url_for('manage_user_route', user_id=user.user_id, action='delete') }}"
+                                           onclick="return confirm('Permanently delete user {{ user.username }}?');">
+                                            <button style="background-color:#dc3545; font-size:0.85em; padding:5px 8px; width:auto;">
+                                                <i class="fa-solid fa-trash-can"></i> Delete
+                                            </button>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="5" style="text-align:center; padding:15px;">No users registered yet.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ── CIRCULATION ── -->
+        {% if current_section == 'circulation' %}
+        <div class="admin-section">
+            <h2><i class="fa-solid fa-exchange-alt"></i> Book Circulation</h2>
+
+            <!-- Issue Book -->
+            <div class="form-card" style="background:#e9ecef; margin-bottom:20px;">
+                <h3><i class="fa-solid fa-arrow-right"></i> Issue Book</h3>
+                <form action="{{ url_for('issue_book_route') }}" method="post"
+                      style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+                    <div style="flex:1; min-width:200px;">
+                        <label>Select User</label>
+                        <select name="user_id" required style="width:100%; padding:8px; border-radius:5px; border:1px solid #ccc; margin:0;">
+                            <option value="">— Choose User —</option>
+                            {% for u in all_users %}
+                            <option value="{{ u.user_id }}">{{ u.full_name }} ({{ u.username }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div style="flex:1; min-width:200px;">
+                        <label>Select Book</label>
+                        <select name="book_id" required style="width:100%; padding:8px; border-radius:5px; border:1px solid #ccc; margin:0;">
+                            <option value="">— Choose Book —</option>
+                            {% for b in books %}
+                            <option value="{{ b.book_id }}" {% if b.available_copies == 0 %}disabled{% endif %}>
+                                {{ b.title }} — {{ b.author }}
+                                {% if b.available_copies == 0 %}(Out of Stock){% else %}({{ b.available_copies }} avail.){% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" style="background-color:#28a745; margin:0; align-self:flex-end;">
+                        <i class="fa-solid fa-paper-plane"></i> Issue
+                    </button>
+                </form>
+            </div>
+
+            <!-- Outstanding Loans -->
+            <h3><i class="fa-solid fa-list-check"></i> Outstanding Loans ({{ outstanding_transactions | length }})</h3>
+            <div class="book-list">
+                {% for t in outstanding_transactions %}
+                <div class="card" style="border-left:5px solid #800020;">
+                    <p><strong>User:</strong> {{ t.full_name }} ({{ t.username }})</p>
+                    <p><strong>Book:</strong> {{ t.title }}</p>
+                    <p><strong>Issued:</strong> {{ t.issue_date }}</p>
+                    <p><strong>Due:</strong>
+                        <span style="color:{% if t.due_date < now_date %}#dc3545{% else %}#28a745{% endif %}; font-weight:bold;">
+                            {{ t.due_date }}{% if t.due_date < now_date %} ⚠ Overdue{% endif %}
+                        </span>
+                    </p>
+                    <a href="{{ url_for('return_book_route', transaction_id=t.transaction_id) }}"
+                       onclick="return confirm('Confirm return?');">
+                        <button style="width:100%; background-color:#007bff; margin-top:8px;">
+                            <i class="fa-solid fa-arrow-left"></i> Process Return
+                        </button>
+                    </a>
+                </div>
+                {% else %}
+                <p class="form-card">No outstanding loans at the moment.</p>
+                {% endfor %}
+            </div>
+
+            <!-- Fines Management -->
+            <h3 style="margin-top:30px;"><i class="fa-solid fa-file-invoice-dollar"></i> Fines Management ({{ all_fines | length }})</h3>
+            <div class="form-card" style="padding:0; overflow:hidden;">
+                <table style="width:100%; border-collapse:collapse;">
+                    <thead>
+                        <tr style="background:#800020; color:white;">
+                            <th style="padding:10px;">User</th>
+                            <th style="padding:10px;">Book</th>
+                            <th style="padding:10px;">Return Date</th>
+                            <th style="padding:10px;">Amount</th>
+                            <th style="padding:10px;">Status</th>
+                            <th style="padding:10px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in all_fines %}
+                        <tr style="border-bottom:1px solid #ddd; {% if loop.index is even %}background:#f8f8f8;{% endif %}">
+                            <td style="padding:8px;">{{ f.full_name }}<br><small style="color:#888;">{{ f.username }}</small></td>
+                            <td style="padding:8px;">{{ f.title }}</td>
+                            <td style="padding:8px;">{{ f.return_date or '—' }}</td>
+                            <td style="padding:8px; font-weight:bold;">PKR {{ "%.2f"|format(f.amount) }}</td>
+                            <td style="padding:8px;">
+                                {% if f.paid %}
+                                    <span style="background:#17a2b8; color:#fff; padding:2px 9px; border-radius:10px; font-size:0.82em;">
+                                        Paid {{ f.paid_on or '' }}
+                                    </span>
+                                {% else %}
+                                    <span style="background:#dc3545; color:#fff; padding:2px 9px; border-radius:10px; font-size:0.82em;">Unpaid</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding:8px;">
+                                {% if not f.paid %}
+                                <a href="{{ url_for('mark_fine_paid', fine_id=f.fine_id) }}"
+                                   onclick="return confirm('Mark this fine as paid?');">
+                                    <button style="background-color:#28a745; font-size:0.85em; padding:5px 10px; width:auto;">
+                                        <i class="fa-solid fa-check"></i> Mark Paid
+                                    </button>
+                                </a>
+                                {% else %}—{% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" style="text-align:center; padding:20px; color:#666;">No fines recorded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+    </div><!-- /main-content -->
+</div><!-- /dashboard-wrapper -->
+</div><!-- /full-screen-wrapper -->
+</body>
+</html>

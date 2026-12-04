@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Loans & Fines — LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @keyframes jump-subtle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+        .sidebar { width: 250px; background: #800020; color: white; padding: 20px 0; flex-shrink: 0; }
+        .sidebar a {
+            display: block; padding: 15px 20px; text-decoration: none; color: white;
+            transition: background-color 0.3s, transform 0.2s;
+            border-left: 5px solid transparent; margin: 5px 0; border-radius: 0 10px 10px 0;
+        }
+        .sidebar a:hover      { animation: jump-subtle 0.5s ease-in-out infinite alternate; background-color: #a02040; }
+        .sidebar a.active-sub { background-color: #a02040; border-left: 5px solid #ffc107; }
+        table  { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid #ddd; text-align: left; }
+        thead tr { background: #800020; color: white; }
+        tbody tr:nth-child(even) { background: #f8f8f8; }
+        .badge-issued   { background:#ffc107; color:#000; padding:2px 9px; border-radius:10px; font-size:0.82em; }
+        .badge-returned { background:#28a745; color:#fff; padding:2px 9px; border-radius:10px; font-size:0.82em; }
+        .badge-unpaid   { background:#dc3545; color:#fff; padding:2px 9px; border-radius:10px; font-size:0.82em; }
+        .badge-paid     { background:#17a2b8; color:#fff; padding:2px 9px; border-radius:10px; font-size:0.82em; }
+    </style>
+</head>
+<body>
+<div class="dashboard-background"></div>
+<div class="full-screen-wrapper">
+<div class="dashboard-wrapper">
+
+    <div class="sidebar">
+        <h2>Dashboard</h2>
+        <a href="{{ url_for('user_dashboard', view='overview') }}"><i class="fa-solid fa-chart-line"></i> Overview</a>
+        <a href="{{ url_for('user_dashboard', view='catalog') }}"><i class="fa-solid fa-book-open"></i> View Books</a>
+        <a href="{{ url_for('user_profile') }}" class="active-sub"><i class="fa-solid fa-receipt"></i> My Loans & Fines</a>
+        <a href="{{ url_for('user_security_route') }}"><i class="fa-solid fa-user-lock"></i> Security</a>
+        <a href="{{ url_for('logout') }}"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+
+    <div class="main-content">
+        <h1>My Loans & Fines</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for category, message in messages %}
+                <div class="flash-{{ category }}">{{ message }}</div>
+            {% endfor %}{% endif %}
+        {% endwith %}
+
+        <!-- Pending Fines Banner -->
+        {% if pending_fines > 0 %}
+        <div class="flash-warning" style="font-size:1.05em;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            You have <strong>PKR {{ "%.2f"|format(pending_fines) }}</strong> in unpaid fines. Please clear them at the library counter.
+        </div>
+        {% endif %}
+
+        <!-- Active Loans -->
+        <div class="form-card" style="margin-top:20px; border-left:5px solid #ffc107;">
+            <h2><i class="fa-solid fa-clock-rotate-left"></i> Currently Borrowed Books ({{ issued_books | length }})</h2>
+            {% if issued_books %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>ISBN</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in issued_books %}
+                    <tr>
+                        <td><strong>{{ book.title }}</strong></td>
+                        <td>{{ book.author }}</td>
+                        <td>{{ book.isbn }}</td>
+                        <td>{{ book.issue_date }}</td>
+                        <td>
+                            <span style="color: #dc3545; font-weight: bold;">{{ book.due_date }}</span>
+                        </td>
+                        <td><span class="badge-issued">Issued</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="color:#666;">You have no books currently on loan.</p>
+            {% endif %}
+        </div>
+
+        <!-- Borrowing History -->
+        <div class="form-card" style="margin-top:20px; border-left:5px solid #17a2b8;">
+            <h2><i class="fa-solid fa-history"></i> Borrowing History ({{ history | length }})</h2>
+            {% if history %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Issue Date</th>
+                        <th>Return Date</th>
+                        <th>Status</th>
+                        <th>Fine</th>
+                        <th>Fine Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in history %}
+                    <tr>
+                        <td><strong>{{ h.title }}</strong></td>
+                        <td>{{ h.author }}</td>
+                        <td>{{ h.issue_date }}</td>
+                        <td>{{ h.return_date or '—' }}</td>
+                        <td><span class="badge-returned">Returned</span></td>
+                        <td>
+                            {% if h.amount %}
+                                PKR {{ "%.2f"|format(h.amount) }}
+                            {% else %}
+                                <span style="color:#28a745;">None</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if h.amount %}
+                                {% if h.paid %}
+                                    <span class="badge-paid">Paid</span>
+                                {% else %}
+                                    <span class="badge-unpaid">Unpaid</span>
+                                {% endif %}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="color:#666;">No borrowing history yet.</p>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+</div>
+</body>
+</html>

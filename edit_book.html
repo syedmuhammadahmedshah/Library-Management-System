@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Book — LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .sidebar { width: 250px; background: #800020; color: white; padding: 20px 0; flex-shrink: 0; }
+        .sidebar a {
+            display: block; padding: 15px 20px; text-decoration: none; color: white;
+            border-left: 5px solid transparent; margin: 5px 0; border-radius: 0 10px 10px 0;
+        }
+        .sidebar a:hover { background-color: #a02040; }
+    </style>
+</head>
+<body>
+<div class="dashboard-background"></div>
+<div class="full-screen-wrapper">
+<div class="dashboard-wrapper">
+
+    <div class="sidebar">
+        <h2>Admin Panel</h2>
+        <a href="{{ url_for('admin_dashboard', section='view') }}"><i class="fa-solid fa-chart-simple"></i> Overview</a>
+        <a href="{{ url_for('admin_dashboard', section='edit', sub='manage-catalog') }}" style="border-left:5px solid #ffc107; background:#a02040;">
+            <i class="fa-solid fa-screwdriver-wrench"></i> Edit / Manage
+        </a>
+        <a href="{{ url_for('admin_dashboard', section='circulation') }}"><i class="fa-solid fa-arrows-rotate"></i> Circulation</a>
+        <a href="{{ url_for('logout') }}"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+
+    <div class="main-content">
+        <h1>Edit Book</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for category, message in messages %}
+                <div class="flash-{{ category }}">{{ message }}</div>
+            {% endfor %}{% endif %}
+        {% endwith %}
+
+        <div class="form-card" style="border-left:5px solid #ffc107;">
+            <h2><i class="fa-solid fa-pen"></i> Editing: {{ book.title }}</h2>
+            <p style="color:#666; font-size:0.9em;">Book ID: {{ book.book_id }}</p>
+
+            <form action="{{ url_for('edit_book_route', book_id=book.book_id) }}" method="post" enctype="multipart/form-data">
+                <label style="font-weight:bold;">Title</label>
+                <input type="text" name="title" value="{{ book.title }}" required>
+
+                <label style="font-weight:bold; margin-top:10px; display:block;">Author</label>
+                <input type="text" name="author" value="{{ book.author }}" required>
+
+                <label style="font-weight:bold; margin-top:10px; display:block;">ISBN</label>
+                <input type="text" name="isbn" value="{{ book.isbn }}" required>
+
+                <label style="font-weight:bold; margin-top:10px; display:block;">Genre</label>
+                <input type="text" name="genre" value="{{ book.genre or '' }}">
+
+                <label style="font-weight:bold; margin-top:10px; display:block;">Total Copies</label>
+                <input type="number" name="total_copies" value="{{ book.total_copies }}" min="1" required>
+                <small style="color:#666;">
+                    Currently {{ book.total_copies - book.available_copies }} cop(ies) on loan.
+                    You cannot reduce total below this number.
+                </small>
+
+                <label style="font-weight:bold; margin-top:15px; display:block;">
+                    <i class="fa-solid fa-file-pdf" style="color:#dc3545;"></i> Replace PDF (optional)
+                </label>
+                {% if book.file_path %}
+                <p style="color:#28a745; font-size:0.9em; margin:4px 0;">
+                    <i class="fa-solid fa-check-circle"></i> PDF on file: {{ book.file_path }}
+                </p>
+                {% else %}
+                <p style="color:#888; font-size:0.9em; margin:4px 0;">No PDF uploaded yet.</p>
+                {% endif %}
+                <input type="file" name="pdf_file" accept=".pdf" style="margin:5px 0 10px;">
+
+                <div style="display:flex; gap:10px; margin-top:20px;">
+                    <button type="submit" style="width:50%; background-color:#ffc107; color:black;">
+                        <i class="fa-solid fa-save"></i> Save Changes
+                    </button>
+                    <a href="{{ url_for('admin_dashboard', section='edit', sub='manage-catalog') }}" style="width:50%;">
+                        <button type="button" style="width:100%; background-color:#6c757d;">
+                            <i class="fa-solid fa-xmark"></i> Cancel
+                        </button>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+</div>
+</body>
+</html>

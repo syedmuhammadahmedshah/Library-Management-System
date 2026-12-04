@@ -1,0 +1,309 @@
+/* GENERAL STYLES & BACKGROUND (Full Screen) */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Arial', sans-serif;
+    color: #333;
+    min-height: 100vh;
+}
+
+/* Base background for the entire page (used by index.html - no blur) */
+.base-background {
+    background: url("image.jpg") no-repeat center center fixed; 
+    background-size: cover;
+}
+
+/* Container to manage the fixed blurred background for dashboards */
+.full-screen-wrapper {
+    position: relative;
+    min-height: 100vh;
+    overflow: hidden; 
+}
+
+/* The blurred background layer - FIXED (used by dashboards) */
+.dashboard-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url("image.jpg") no-repeat center center fixed; 
+    background-size: cover;
+    filter: blur(8px);
+    -webkit-filter: blur(8px);
+    z-index: 1; 
+}
+
+/* Flash Messages Styling to style user feedback or alert messages(Kept same) */
+.flash-success, .flash-danger, .flash-warning, .flash-info {
+    padding: 10px 15px;
+    border-radius: 5px;
+    margin-bottom: 15px;
+    font-weight: bold;
+    color: white; 
+    background-color: rgba(40, 167, 69, 0.9);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+.flash-danger { background-color: rgba(220, 53, 69, 0.9); }
+.flash-warning { background-color: rgba(255, 193, 7, 0.9); color: #333;}
+.flash-info { background-color: rgba(23, 162, 184, 0.9); }
+
+
+
+/* LOGIN PAGE CONTAINER (Instagram-like floating card) */
+.login-container {
+    width: 350px; 
+    margin: 10% auto; 
+    padding: 30px;
+    border-radius: 5px; 
+    
+    background: rgba(255, 255, 255, 0.9); 
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    
+    position: relative; 
+    z-index: 10; 
+    
+    display: flex; 
+    flex-direction: column;
+    align-items: center;
+}
+
+.login-container h1 {
+    font-size: 2em;
+    color: #800020;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+/* DASHBOARD LAYOUT */
+
+.dashboard-wrapper {
+    display: flex; 
+    min-height: 100vh;
+    position: relative; 
+    z-index: 5; 
+}
+
+/* Sidebar Navigation (Red Mixed with Blur Effect) */
+.sidebar {
+    width: 250px;
+    background-color: rgba(128, 0, 32, 0.7); 
+    color: white;
+    padding: 20px 0;
+    box-shadow: 2px 0 5px rgba(0,0,0,0.3);
+    flex-shrink: 0; 
+    backdrop-filter: blur(8px); 
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.sidebar h2 {
+    text-align: center;
+    padding: 10px 0;
+    margin: 0 0 30px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.sidebar a {
+    display: block;
+    padding: 15px 20px;
+    text-decoration: none;
+    color: white;
+    font-size: 1.1em;
+    transition: background-color 0.3s;
+}
+
+.sidebar a:hover {
+    background-color: #a52a2a; 
+}
+
+/* Main Content Area (Lighter Background Blur Effect) */
+.main-content {
+    flex-grow: 1; 
+    padding: 30px;
+    overflow-y: auto; 
+    background-color: rgba(255, 255, 255, 0.01); 
+    backdrop-filter: blur(5px);
+    box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.1);
+}
+
+/* Main Content Headings */
+.main-content h1 {
+    color: #fff; 
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+    border-bottom: 2px solid rgba(255,255,255,0.5);
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+.main-content h2 {
+    color: #fff;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
+}
+
+/* ======================================= */
+/* TAB NAVIGATION (Horizontal) */
+/* ======================================= */
+.tab {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 25px;
+    border-bottom: 2px solid rgba(255,255,255,0.4);
+}
+
+.tab button {
+    flex-grow: 1;
+    background-color: rgba(0, 0, 0, 0.4); 
+    color: #fff;
+    border: none;
+    border-radius: 5px 5px 0 0;
+    padding: 15px 10px;
+    font-size: 1.1em;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s;
+    box-shadow: 0 0 3px rgba(255, 0, 0, 0.5); 
+    margin-top: 0;
+}
+
+.tab button:hover, .tab button.active {
+    background-color: rgba(0, 0, 0, 0.6);
+    border-bottom: 3px solid #fff;
+    transform: none;
+    box-shadow: 0 0 8px #ff0000; 
+    animation: none;
+}
+
+/* ======================================= */
+/* VERTICAL SUB-MENU STYLES (NEW) */
+/* ======================================= */
+.vertical-menu {
+    width: 200px;
+    background-color: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(5px);
+    border-radius: 8px;
+    padding: 10px 0;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+    margin-right: 30px;
+    flex-shrink: 0;
+    height: fit-content; /* Ensure it only takes height needed for content */
+}
+
+.vertical-menu a {
+    text-decoration: none;
+    color: white;
+    font-size: 1.1em;
+    padding: 12px 20px;
+    display: block;
+    transition: background-color 0.3s;
+}
+
+.vertical-menu a:hover,
+.vertical-menu a.active-sub {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-left: 5px solid #ff0000; /* Red indicator for active link */
+}
+
+
+
+/* ANIMATION (Glow Effect) */
+
+@keyframes button-glow {
+    0% { box-shadow: 0 0 5px #800020, 0 0 10px #800020; }
+    50% { box-shadow: 0 0 10px #ff0000, 0 0 15px #ff4d4d; }
+    100% { box-shadow: 0 0 5px #800020, 0 0 10px #800020; }
+}
+
+
+/* FORMS AND CARDS */
+
+.form-card {
+    background: rgba(255, 255, 255, 0.8);
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 3px; 
+    border: 1px solid #ced4da;
+    box-sizing: border-box;
+}
+
+/* Default button style (Pulsing Glow) */
+button {
+    width: 100%; 
+    padding: 10px;
+    background-color: #800020;
+    color: white;
+    font-weight: bold;
+    border: none;
+    border-radius: 5px;
+    margin-top: 10px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    animation: button-glow 2s infinite alternate; 
+}
+
+/* Stop glowing on hover/secondary buttons */
+button:hover {
+    background-color: #a52a2a;
+    box-shadow: 0 4px 10px rgba(128,0,32,0.6);
+    animation: none; 
+}
+
+/* Button style override for dashboard use (no animation) */
+.tab button, .card button, .form-card button {
+    width: auto;
+    animation: none;
+}
+.tab button:hover, .card button:hover, .form-card button:hover {
+    animation: none;
+}
+
+
+/* Book List Layout / Metrics Grid */
+.book-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.card {
+    flex: 0 1 calc(33.333% - 14px); 
+    min-width: 250px;
+    background: #ffffff; 
+    padding: 15px;
+    border-left: 5px solid #800020;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.card button {
+    width: 100%;
+    padding: 8px 15px;
+    margin-top: 10px;
+    font-size: 0.9em;
+}
+
+/* Metrics Card Hover Effect (Jump Effect) */
+.book-list a {
+    text-decoration: none;
+    color: inherit; 
+    display: block; 
+    flex: 0 1 calc(33.333% - 14px); 
+    min-width: 250px;
+}
+
+.book-list a:hover .card {
+    transform: translateY(-5px) scale(1.02); 
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4); 
+    transition: all 0.3s ease-in-out; 
+    cursor: pointer; 
+}
+
+.book-list .card {
+    transition: all 0.3s ease-in-out;
+}
